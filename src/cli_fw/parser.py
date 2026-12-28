@@ -273,7 +273,6 @@ class Parser:
 
         raw_cmd_string = " ".join(diagnostic_argv if diagnostic_argv is not None else argv)
         possible = {a.name for a in self.args}
-        possible.add(self.help_flag)
 
         parsed_tokens: list[tuple[str, str | None]] = []
         positional_values: list[str] = []
@@ -286,11 +285,11 @@ class Parser:
                 if name not in possible:
                     col_start = raw_cmd_string.find(token)
                     col_end = col_start + len(token)
-                    best_match, dist = _find_best_string_match(name, possible)
+                    best_match, dist = _find_best_string_match(name, possible | {self.help_flag})
                     if dist is not None and best_match and dist <= 2:
-                        help_msg = f"Unknown argument: --{name}. Did you mean '--{best_match}'?"
+                        help_msg = f"Unknown argument: {token}. Did you mean '--{best_match}'?"
                     else:
-                        help_msg = f"Unknown argument: --{name}"
+                        help_msg = f"Unknown argument: {token}"
                     diag = Diagnostic(
                         filename=current_file,
                         line_num=1,
