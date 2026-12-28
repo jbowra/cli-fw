@@ -192,6 +192,15 @@ def test_parse_into_type_coercion_error():
     )
 
 
+def test_misspelled_help_returns_unknown_argument():
+    command = Command("search", schema=MinimalArgs)
+    for flag in ("-help", "---help"):
+        result = command.execute([flag])
+        assert isinstance(result, Err)
+        assert result.error == CliError.UNKNOWN_ARGUMENT
+        assert_has_help_msg(result, f"Unknown argument: {flag}. Did you mean '--help'?")
+
+
 def test_unknown_argument_help_typo_suggestion():
     """Fuzzy engine should match help key when help flag contains typos."""
     parser = Parser.from_dataclass(RobustTestArgs)
